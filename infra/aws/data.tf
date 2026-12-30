@@ -25,26 +25,26 @@ resource "aws_db_parameter_group" "pg" {
 }
 
 resource "aws_db_instance" "primary" {
-  identifier                   = var.stack
-  engine                       = "postgres"
-  engine_version               = "16"
-  instance_class               = "db.r6g.large"
-  allocated_storage            = 100
-  max_allocated_storage        = 500
-  storage_type                 = "gp3"
-  storage_encrypted            = true
-  username                     = "dbbootstrap"
-  manage_master_user_password  = true
-  db_subnet_group_name         = module.vpc.database_subnet_group_name
-  parameter_group_name         = aws_db_parameter_group.pg.name
-  vpc_security_group_ids       = [aws_security_group.data["postgres"].id]
-  publicly_accessible          = false
-  multi_az                     = true
-  backup_retention_period      = 14
-  copy_tags_to_snapshot        = true
-  deletion_protection          = true
-  skip_final_snapshot          = false
-  final_snapshot_identifier    = "${var.stack}-final"
+  identifier                      = var.stack
+  engine                          = "postgres"
+  engine_version                  = "16"
+  instance_class                  = "db.r6g.large"
+  allocated_storage               = 100
+  max_allocated_storage           = 500
+  storage_type                    = "gp3"
+  storage_encrypted               = true
+  username                        = "dbbootstrap"
+  manage_master_user_password     = true
+  db_subnet_group_name            = module.vpc.database_subnet_group_name
+  parameter_group_name            = aws_db_parameter_group.pg.name
+  vpc_security_group_ids          = [aws_security_group.data["postgres"].id]
+  publicly_accessible             = false
+  multi_az                        = true
+  backup_retention_period         = 14
+  copy_tags_to_snapshot           = true
+  deletion_protection             = true
+  skip_final_snapshot             = false
+  final_snapshot_identifier       = "${var.stack}-final"
   enabled_cloudwatch_logs_exports = ["postgresql"]
 }
 

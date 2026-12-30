@@ -95,13 +95,13 @@ module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "6.5.0"
 
-  name               = var.stack
-  cidr               = var.vpc_cidr
-  azs                = slice(data.aws_availability_zones.available.names, 0, 3)
-  private_subnets    = [for i in range(3) : cidrsubnet(var.vpc_cidr, 3, i)]
-  public_subnets     = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 128 + i)]
-  database_subnets   = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 160 + i)]
-  enable_nat_gateway = true
+  name                   = var.stack
+  cidr                   = var.vpc_cidr
+  azs                    = slice(data.aws_availability_zones.available.names, 0, 3)
+  private_subnets        = [for i in range(3) : cidrsubnet(var.vpc_cidr, 3, i)]
+  public_subnets         = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 128 + i)]
+  database_subnets       = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 160 + i)]
+  enable_nat_gateway     = true
   one_nat_gateway_per_az = true
   enable_dns_hostnames   = true
   public_subnet_tags     = { "kubernetes.io/role/elb" = "1" }

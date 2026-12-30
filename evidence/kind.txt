@@ -1,0 +1,14 @@
+Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52772682231/job/163341363688
+Commit 64f6b5a8821ff0cc0669dda8f7da3b406e7500df
+2026-12-30T14:44:10.0154477Z proof-control-plane   Ready    control-plane   25s   v1.34.0
+2026-12-30T14:44:11.4307703Z Verified denial get secrets
+2026-12-30T14:44:11.5333057Z Verified denial patch service/other
+2026-12-30T14:44:11.5937806Z Verified denial create pods
+2026-12-30T14:44:28.5875177Z service/active patched green
+2026-12-30T14:44:39.6784338Z transition {'counts': {'blue': 485, 'green': 1315}, 'sent': 1800, 'errors': 0, 'p95_ms': 2.5278319999999894}
+2026-12-30T14:44:39.7473478Z service/active patched bad
+2026-12-30T14:44:47.6892302Z fault {'counts': {'bad': 450}, 'sent': 450, 'errors': 450, 'p95_ms': 2.7453533333333553}
+2026-12-30T14:44:47.6893413Z Release gate failed. Automatically restoring green.
+2026-12-30T14:44:47.7622578Z service/active patched green
+2026-12-30T14:44:57.7262865Z recovery {'counts': {'green': 600}, 'sent': 600, 'errors': 0, 'p95_ms': 2.575113666666681}
+2026-12-30T14:44:57.7263911Z PASS kind-proof

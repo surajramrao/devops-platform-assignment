@@ -1,0 +1,14 @@
+Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52772682231/job/163341364413
+Commit 64f6b5a8821ff0cc0669dda8f7da3b406e7500df
+2026-12-30T14:43:31.7377202Z k3d-proof-server-0   Ready    control-plane   4s    v1.35.5+k3s1
+2026-12-30T14:43:32.4806835Z Verified denial get secrets
+2026-12-30T14:43:32.5343616Z Verified denial patch service/other
+2026-12-30T14:43:32.5729589Z Verified denial create pods
+2026-12-30T14:44:04.6249951Z service/active patched green
+2026-12-30T14:44:16.7225175Z transition {'counts': {'blue': 511, 'green': 1289}, 'sent': 1800, 'errors': 0, 'p95_ms': 1.9088056666669218}
+2026-12-30T14:44:16.7734391Z service/active patched bad
+2026-12-30T14:44:23.7131080Z fault {'counts': {'bad': 450}, 'sent': 450, 'errors': 450, 'p95_ms': 1.8403020000000652}
+2026-12-30T14:44:23.7131880Z Release gate failed. Automatically restoring green.
+2026-12-30T14:44:23.7628553Z service/active patched green
+2026-12-30T14:44:32.7380287Z recovery {'counts': {'green': 600}, 'sent': 600, 'errors': 0, 'p95_ms': 1.9864560000000893}
+2026-12-30T14:44:32.7381008Z PASS k3d-proof

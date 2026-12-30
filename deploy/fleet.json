@@ -1,0 +1,6 @@
+[
+  {"stack":"shared-dev","stage":"dev","tier":"shared","region":"eu-west-1","ring":0},
+  {"stack":"shared-stg","stage":"staging","tier":"shared","region":"eu-west-1","ring":0},
+  {"stack":"shared-eu","stage":"production","tier":"shared","region":"eu-west-1","ring":0},
+  {"stack":"tenant-a","stage":"production","tier":"dedicated","region":"eu-west-1","ring":1}
+]

@@ -1,0 +1,45 @@
+# Normalized metric contract. Labels come from the regional gateway, queue
+# exporter and worker telemetry. They must be present even when a counter is zero.
+groups:
+  - name: release
+    interval: 15s
+    rules:
+      - record: platform:edge_rps
+        expr: sum by(stack) (rate(edge_requests_total{traffic="live"}[45s]))
+      - record: platform:jobs_per_second
+        expr: sum by(stack) (rate(queue_accepted_total[45s]))
+      - record: platform:api_requests_2m
+        expr: sum by(stack,revision) (increase(edge_requests_total[2m]))
+      - record: platform:api_error_ratio_2m
+        expr: sum by(stack,revision) (increase(edge_failed_total[2m])) / platform:api_requests_2m
+      - record: platform:api_p95_seconds_2m
+        expr: histogram_quantile(0.95, sum by(stack,revision,le) (rate(edge_duration_seconds_bucket[2m])))
+      - record: platform:worker_receipts_2m
+        expr: sum by(stack,revision) (increase(worker_receipts_total[2m]))
+      - record: platform:worker_failures_2m
+        expr: sum by(stack,revision) (increase(worker_failures_total[2m]))
+      - record: platform:queue_oldest_seconds
+        expr: max by(stack) (queue_oldest_pending_seconds)
+      - alert: QueueAgeExceeded
+        expr: platform:queue_oldest_seconds >= 120
+        for: 2m
+        labels: {severity: page}
+        annotations: {summary: "Old jobs in {{ $labels.stack }}. Check leases, workers and DB waits."}
+      - alert: QueueMetricsMissing
+        expr: expected_stack_info unless on(stack) platform:queue_oldest_seconds
+        for: 2m
+        labels: {severity: page}
+      - alert: LatencyExceeded
+        expr: platform:api_p95_seconds_2m >= 0.4
+        for: 5m
+        labels: {severity: page}
+      - alert: ErrorBudgetFastBurn
+        expr: |
+          (sum by (stack,tier) (rate(edge_failed_total{traffic="live"}[5m]))
+          / sum by (stack,tier) (rate(edge_requests_total{traffic="live"}[5m]))
+          > on(stack,tier) 14.4 * stack_error_budget_ratio)
+          and on(stack,tier)
+          (sum by (stack,tier) (rate(edge_failed_total{traffic="live"}[1h]))
+          / sum by (stack,tier) (rate(edge_requests_total{traffic="live"}[1h]))
+          > on(stack,tier) 14.4 * stack_error_budget_ratio)
+        labels: {severity: page}
