@@ -1,0 +1,12 @@
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+*.pem
+.env*
+*.kubeconfig
+__pycache__/
+.venv/
+out/
+*.dump
+*.log
