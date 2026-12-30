@@ -69,6 +69,12 @@ def main():
     create("RoleBinding","switcher",api=rbac+"/v1",
            roleRef=dict(apiGroup=rbac,kind="Role",name="switcher"),
            subjects=[dict(kind="ServiceAccount",name="switcher",namespace=NS)])
+    for verb, resource in [("get","secrets"),("patch","service/other"),("create","pods")]:
+        check = subprocess.run(["kubectl","auth","can-i",verb,resource,"-n",NS,
+                                "--as=system:serviceaccount:proof:switcher"],
+                               capture_output=True,text=True,timeout=15)
+        assert check.returncode == 1 and check.stdout.strip() == "no", check
+        print("Verified denial",verb,resource)
     for rev in ("blue","green","bad"):
         deploy(rev)
     create("Service","active",{"selector":{"version":"blue"},"ports":[{"port":8080}]})
