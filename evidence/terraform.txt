@@ -1,8 +1,16 @@
-Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52772682231/job/163341364369
-Commit 64f6b5a8821ff0cc0669dda8f7da3b406e7500df
-2026-12-30T14:43:20.9831697Z - Installed hashicorp/null v3.3.2 (signed by HashiCorp)
-2026-12-30T14:43:21.2048732Z - Installed hashicorp/cloudinit v2.4.1 (signed by HashiCorp)
-2026-12-30T14:43:25.8542382Z - Installed hashicorp/aws v6.35.1 (signed by HashiCorp)
-2026-12-30T14:43:26.0796278Z - Installed hashicorp/time v0.14.2 (signed by HashiCorp)
-2026-12-30T14:43:26.3117825Z - Installed hashicorp/tls v4.4.2 (signed by HashiCorp)
-2026-12-30T14:43:29.9719304Z Success! The configuration is valid.
+Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52773654663/job/163344531746
+Commit 852948de5dcaaedb6b825f982477ccbcc0af1424
+2026-12-30T14:48:27.2337740Z test_all_stacks (test_platform.PlatformTests.test_all_stacks) ... ok
+2026-12-30T14:48:27.2340467Z test_fleet_order (test_platform.PlatformTests.test_fleet_order) ... ok
+2026-12-30T14:48:27.2343303Z test_halt_and_revert (test_platform.PlatformTests.test_halt_and_revert) ... ok
+2026-12-30T14:48:27.2346700Z test_metric_gates_and_redis_auth (test_platform.PlatformTests.test_metric_gates_and_redis_auth) ... ok
+2026-12-30T14:48:27.2350587Z test_no_unsigned_deployment (test_platform.PlatformTests.test_no_unsigned_deployment) ... ok
+2026-12-30T14:48:27.2353931Z test_reject_unsafe_input (test_platform.PlatformTests.test_reject_unsafe_input) ... ok
+2026-12-30T14:48:27.2357238Z test_release_privileges (test_platform.PlatformTests.test_release_privileges) ... ok
+2026-12-30T14:48:27.2363117Z Ran 7 tests in 0.002s
+2026-12-30T14:48:31.7812160Z - Installed hashicorp/tls v4.4.2 (signed by HashiCorp)
+2026-12-30T14:48:32.2424030Z - Installed hashicorp/time v0.14.2 (signed by HashiCorp)
+2026-12-30T14:48:32.6891599Z - Installed hashicorp/cloudinit v2.4.1 (signed by HashiCorp)
+2026-12-30T14:48:33.1593650Z - Installed hashicorp/null v3.3.2 (signed by HashiCorp)
+2026-12-30T14:48:40.3509806Z - Installed hashicorp/aws v6.35.1 (signed by HashiCorp)
+2026-12-30T14:48:43.3936907Z Success! The configuration is valid.
