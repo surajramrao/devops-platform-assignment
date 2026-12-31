@@ -158,3 +158,17 @@ class PlatformTests(unittest.TestCase):
 
     def test_patch_timeout_reads_actual_state(self):
         self.check_recovery(True)
+
+    def test_prepared_tenant_cannot_cross_regions(self):
+        from infra.onboard import prepare
+        account = "111111111111"
+        prefix = "arn:aws:secretsmanager:eu-west-1:"+account+":secret:platform/tenant-a/"
+        data = dict(name="tenant-a",data_cidrs=["10.1.160.0/24"],queue_host="queue.cache.amazonaws.com",
+                    secrets={name:prefix+name+"-abcdef" for name in ("api","worker","scaler")})
+        outputs = {"platform":{"value":data},"reader_role_arn":{"value":"arn:aws:iam::"+account+":role/reader"}}
+        groups = prepare(FLEET[-1],outputs,IMAGES)
+        self.assertEqual([len(g) for g in groups],[5,11,2,2])
+        self.assertEqual([d["spec"]["replicas"] for d in groups[2]],[3,4])
+        data["secrets"]["api"] = data["secrets"]["api"].replace("eu-west-1","us-west-2")
+        with self.assertRaises(ValueError):
+            prepare(FLEET[-1],outputs,IMAGES)

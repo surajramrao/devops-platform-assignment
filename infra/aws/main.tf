@@ -169,3 +169,8 @@ module "eks" {
     }
   }
 }
+
+output "cluster_endpoint" {
+  description = "Match the approved regional installer context before creating resources."
+  value       = module.eks.cluster_endpoint
+}

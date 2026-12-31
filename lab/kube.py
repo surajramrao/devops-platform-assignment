@@ -137,9 +137,17 @@ def run():
         assert after["errors"] == before["errors"] and after["counts"]["bad"] > 0
         assert recovered >= 500 and after["counts"]["v2"] - before["counts"]["v2"] == recovered
         print("Recovery sample", recovered, "errors=0", "injected_503s", after["counts"]["bad"])
-        print("PASS",context)
     finally:
         kubectl("delete","pod","traffic","--wait=false")
+
+    # Measure the real Service independently of the rolling fault injection window.
+    create("Pod","burst",dict(pod("traffic.mjs",["peak"],"burst"),restartPolicy="Never",activeDeadlineSeconds=60))
+    kubectl("wait","--for=jsonpath={.status.phase}=Succeeded","pod/burst","--timeout=75s")
+    peak = json.loads(kubectl("logs","burst"))
+    print("Service peak",peak)
+    assert peak["counts"] == {"v2":45000} and peak["errors"] == 0
+    assert peak["rps"] >= 0.99 * 2250 and peak["p95_ms"] < 400
+    print("PASS",context)
 
 
 if __name__ == "__main__":

@@ -53,3 +53,4 @@ END $$;
 SQL
 echo "source_sha256=$before restored_sha256=$after"
 echo "PASS rows=10000 fk=verified local_restore_and_check_ms=$(( ($(date +%s%N)-start)/1000000 ))"
+psql -Xq -v ON_ERROR_STOP=1 -d recovery_db -f lab/migration.sql

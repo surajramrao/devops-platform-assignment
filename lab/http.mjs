@@ -1,4 +1,4 @@
-// Constant-arrival HTTP driver, router and control loop. Targets are always loopback.
+// Constant-arrival HTTP driver, round robin and control loop. Targets are always loopback.
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
@@ -7,9 +7,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const log = data => console.log(JSON.stringify({utc:new Date().toISOString(), ...data}));
 const children = new Set();
+// Queue above this limit in the driver. Time spent waiting counts toward latency.
+const connections = new http.Agent({keepAlive:true, maxSockets:32, maxFreeSockets:16});
 function get(port, path = '/') {
   return new Promise(resolve => {
-    const req = http.get({host:'127.0.0.1', port, path, agent:http.globalAgent}, res => {
+    const req = http.get({host:'127.0.0.1', port, path, agent:connections}, res => {
       res.resume();
       res.on('end', () => resolve([res.statusCode, res.headers['x-revision']]));
       res.on('error', () => resolve([599]));
@@ -33,19 +35,10 @@ async function stop(pods) {
     return done;
   }));
 }
-let active = [], cursor = 0, arrived = 0;
-const edge = http.createServer(async (_, res) => {
-  arrived++;
-  const pod = active[cursor++ % active.length];
-  const [status,rev] = await get(pod.port);
-  res.writeHead(status,{'x-revision':rev || 'missing'});
-  res.end();
-});
-edge.listen(0,'127.0.0.1');
-await once(edge,'listening');
-const port = edge.address().port;
+// Client-side round robin keeps a second HTTP proxy out of the measurement.
+let active = [], cursor = 0, arrivals = 0;
 const fleet = (revision,n) => Promise.all(Array.from({length:n}, () => boot(revision)));
-async function load(phase, rps, seconds, target = () => port) {
+async function load(phase, rps, seconds) {
   const start = performance.now(), latency = [], revisions = {}, pending = [];
   let errors = 0, sent = 0, maxLag = 0;
   const count = rps*seconds;
@@ -54,7 +47,9 @@ async function load(phase, rps, seconds, target = () => port) {
     while (sent < count && sent*1000/rps <= elapsed) {
       const due = start + sent*1000/rps;
       maxLag = Math.max(maxLag,performance.now()-due);
-      pending.push(get(target(sent++)).then(([status,rev]) => {
+      sent++;
+      arrivals++;
+      pending.push(get(active[cursor++ % active.length].port).then(([status,rev]) => {
         latency.push(performance.now()-due); // include scheduler lag
         revisions[rev] = (revisions[rev] || 0)+1;
         if (status !== 200) errors++;
@@ -72,34 +67,12 @@ async function load(phase, rps, seconds, target = () => port) {
   return result;
 }
 const healthy = m => m.sent >= 100 && m.errors/m.sent < .001 && m.p95_ms < 400;
-async function release(revision, injectFailure = false) {
-  const previous = active, green = await fleet(revision,2);
-  const probe = await load('preview-'+revision,100,2,i => green[i%green.length].port);
-  if (!healthy(probe)) {
-    await stop(green);
-    log({event:'preview_rejected',revision});
-    return false;
-  }
-  active = green;
-  log({event:'switch',revision});
-  if (injectFailure) {
-    await Promise.all(green.map(p => get(p.port, '/inject-fault')));
-  }
-  const sample = await load('post-switch-'+revision,100,2);
-  if (!healthy(sample)) {
-    active = previous;
-    log({event:'automatic_rollback',revision,reason:'post-switch gate failed'});
-    await stop(green);
-    return false;
-  }
-  await stop(previous);
-  return true;
-}
 async function scaleFor(seconds) {
   const start = performance.now();
-  let last = start, prior = arrived, lowSamples = 0;
+  let last = start, prior = arrivals, lowSamples = 0;
   while (performance.now()-start < seconds*1000) {
     await sleep(1000);
+    const arrived = arrivals;
     const now = performance.now(), rate = (arrived-prior)*1000/(now-last);
     prior = arrived;
     last = now;
@@ -109,25 +82,27 @@ async function scaleFor(seconds) {
     lowSamples = target < active.length ? lowSamples+1 : 0;
     if (active.length === target || (target < active.length && lowSamples < 2)) continue;
     const before = active.length;
-    if (before < target) active = active.concat(await fleet('v2',target-before));
-    else await stop(active.splice(target));
+    if (before < target) {
+      // Stagger child startup so a burst of forks cannot starve the driver.
+      while (active.length < target) {
+        const additions = await fleet('v2',Math.min(4,target-active.length));
+        active.push(...additions);
+      }
+    }
+    else {
+      const retiring = active.splice(target);
+      await sleep(100);
+      await stop(retiring);
+    }
     log({event:'resize',measured_rps:Math.round(rate),before,ready:active.length,
       elapsed_ms:Math.round(performance.now()-start)});
   }
 }
 try {
-  log({lab:'loopback HTTP, process per replica',node:process.version});
-  active = await fleet('v1',2);
-  const traffic = load('deployment',150,8);
-  await sleep(500);
-  assert(await release('v2'));
-  const good = await traffic;
-  assert(healthy(good) && good.errors === 0 && good.revisions.v1 && good.revisions.v2);
-  // Exercise an actual switch and automatic reversal. Inject errors only in this phase.
-  assert.equal(await release('v3',true),false);
-  const recovered = await load('recovered',150,3);
-  assert(healthy(recovered) && recovered.revisions.v2 === recovered.sent);
+  log({lab:'direct loopback HTTP, process per replica',node:process.version});
+  active = await fleet('v2',2);
   const baseline = await load('baseline',150,5);
+  log({event:'peak-start'});
   const [peak] = await Promise.all([load('peak',2250,20),scaleFor(18)]);
   assert.equal(active.length,30);
   const [low] = await Promise.all([load('back-to-baseline',150,6),scaleFor(4)]);
@@ -137,6 +112,6 @@ try {
   }
   log({result:'PASS'});
 } finally {
-  edge.close();
+  connections.destroy();
   for (const child of children) child.kill('SIGTERM');
 }

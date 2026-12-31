@@ -104,7 +104,7 @@ def drill(r):
             os.kill(pid, signal.SIGKILL)
             os.waitpid(pid, 0)
 
-def main():
+def main(task=drill):
     with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port = sock.getsockname()[1]
@@ -122,7 +122,7 @@ def main():
                         break
                 except redis.ConnectionError:
                     time.sleep(.05)
-            drill(r)
+            task(r)
         finally:
             r.close()
             server.terminate()
