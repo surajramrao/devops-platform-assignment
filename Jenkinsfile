@@ -9,7 +9,7 @@ pipeline {
         deleteDir()
         checkout scm
         sh 'bash ci/publish.sh'
-        stash name: 'release', includes: 'out/release.json,ci/promote.py,deploy/*.py,deploy/fleet.json'
+        stash name: 'release', includes: 'out/release.json,ci/promote.py,ci/metrics.py,deploy/*.py,deploy/fleet.json'
         archiveArtifacts artifacts: 'out/release.json', fingerprint: true
       }
     }

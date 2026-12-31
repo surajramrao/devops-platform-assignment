@@ -1,105 +1,148 @@
-"""Two-target integration test. Only accepts disposable proof cluster contexts."""
+"""Two disposable clusters, three pinned fixtures, one native Deployment and the real release loop."""
 import json
 from pathlib import Path
 import subprocess
+import sys
 import time
 
-IMAGE = "docker.io/library/node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400"
-NS = "proof"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ci.promote import change
+from deploy.admission import policies
+from deploy.render import release_access, strategy
+
+V1 = "docker.io/library/node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400"
+V2 = "docker.io/library/node@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
+BAD = "docker.io/library/node@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33"
+IDENTITY = ["--as=proof-release","--as-group=release-proof","--as-group=system:authenticated"]
+
+
 def kubectl(*args, body=None):
-    return subprocess.check_output(["kubectl", "-n", NS, *args], text=True,
-                                   input=json.dumps(body) if body else None, timeout=160).strip()
+    return subprocess.check_output(["kubectl","-n","proof",*args], text=True,
+        input=json.dumps(body) if body else None, timeout=160).strip()
+
 
 def create(kind, name, spec=None, api="v1", **kwargs):
-    obj = {"apiVersion": api, "kind": kind, "metadata":{"name":name}, **kwargs}
+    obj = {"apiVersion":api,"kind":kind,"metadata":{"name":name},**kwargs}
     if spec is not None:
         obj["spec"] = spec
-    print(kubectl("create", "-f", "-", body=obj), flush=True)
+    print(kubectl("create","-f","-",body=obj), flush=True)
 
-def pod(args):
+
+def pod(file, args, name):
     return {"automountServiceAccountToken":False,
             "securityContext":{"runAsNonRoot":True, "runAsUser":10001,
                                "seccompProfile":{"type":"RuntimeDefault"}},
             "volumes":[{"name":"code","configMap":{"name":"fixture"}}],
-            "containers":[{"name":"node","image":IMAGE,"command":["node", *args],
+            "containers":[{"name":name,"image":V1,"command":["node", "/lab/"+file, *args],
                 "securityContext":{"allowPrivilegeEscalation":False,"readOnlyRootFilesystem":True,
                                    "capabilities":{"drop":["ALL"]}},
                 "resources":{"requests":{"cpu":"25m","memory":"48Mi"},
                              "limits":{"cpu":"1","memory":"192Mi"}},
                 "volumeMounts":[{"name":"code","mountPath":"/lab","readOnly":True}]}]}
 
-def deploy(revision):
-    spec = pod(["/lab/fixture.mjs",revision])
-    spec["containers"][0]["readinessProbe"] = {"httpGet":{"port":8080,"path":"/readyz"},"periodSeconds":2}
-    labels = {"version":revision}
-    create("Deployment",revision,{"replicas":2,"selector":{"matchLabels":labels},
-           "template":{"metadata":{"labels":labels},"spec":spec}},"apps/v1")
-    print(kubectl("rollout","status","deployment/"+revision,"--timeout=120s"))
 
-def switch(revision):
-    patch = {"spec":{"selector":{"version":revision}}}
-    print(kubectl("patch","service","active","--type=merge","-p",json.dumps(patch),
-                  "--as=system:serviceaccount:proof:switcher"), revision, flush=True)
+def controls():
+    schema = json.loads(kubectl("get","--raw","/openapi/v2"))
+    policy = policies(schema)
+    print(kubectl("apply","-f","-",body=policy))
+    for access in release_access("proof"):
+        kubectl("create","-f","-",body=access)
+    for verb, resource in [("get","secrets"),("patch","deployment/other"),("create","pods"),
+                           ("patch","configmap/approved-images")]:
+        check = subprocess.run(["kubectl","auth","can-i",verb,resource,"-n","proof",*IDENTITY],
+                               capture_output=True,text=True,timeout=15)
+        assert check.returncode == 1 and check.stdout.strip() == "no", check
+        print("Verified denial",verb,resource)
+    create("ConfigMap","approved-images",data={"api":V2,"api-previous":V1})
+    time.sleep(4)
+    for path, value, message in [
+            ("/spec/replicas", 7, "cannot change spec.replicas"),
+            ("/spec/template/spec/containers/0/image", BAD, "outside the approved"),
+            ("/spec/template/spec/containers/0/command", ["node","-v"], "cannot change")]:
+        result = subprocess.run(["kubectl","-n","proof",*IDENTITY,"patch","deployment/api",
+                "--dry-run=server","--type=json","-p",json.dumps([dict(op="replace",path=path,value=value)])],
+                capture_output=True,text=True,timeout=20)
+        assert result.returncode and message in result.stderr, result
+        print("Verified admission denial",path)
 
-def probe(name, seconds, transition=None):
-    spec = pod(["/lab/traffic.mjs","active",str(seconds),"150"])
-    spec.update(restartPolicy="Never",activeDeadlineSeconds=90)
-    create("Pod",name,spec)
-    if transition:
-        kubectl("wait","--for=condition=Ready","pod/"+name,"--timeout=45s")
-        time.sleep(3)
-        switch(transition)
-    kubectl("wait","--for=jsonpath={.status.phase}=Succeeded","pod/"+name,"--timeout=75s")
-    metrics = json.loads(kubectl("logs",name))
-    print(name,metrics,flush=True)
-    return metrics
 
-def main():
+def release_cmd(*args):
+    # The production context equals the stack name. Disposable contexts have a provider prefix.
+    args = list(args)
+    args[args.index("--context")+1] = kubectl("config","current-context")
+    return subprocess.check_output([*args,*IDENTITY], text=True,timeout=45)
+
+
+def latest():
+    return json.loads(kubectl("logs","traffic","--tail=1"))
+
+
+def run():
     context = kubectl("config","current-context")
     if context not in ("kind-proof","k3d-proof"):
         raise SystemExit("Use an isolated proof cluster")
     print(context)
-    kubectl("create","namespace",NS)
-    kubectl("label","namespace",NS,"pod-security.kubernetes.io/enforce=restricted")
+    kubectl("create","namespace","proof")
+    kubectl("label","namespace","proof","pod-security.kubernetes.io/enforce=restricted")
     create("ConfigMap","fixture",data={f:Path("lab",f).read_text() for f in ["fixture.mjs","traffic.mjs"]})
-    create("ServiceAccount","switcher",automountServiceAccountToken=False)
-    rbac = "rbac.authorization.k8s.io"
-    create("Role","switcher",api=rbac+"/v1",rules=[dict(apiGroups=[""],resources=["services"],
-           resourceNames=["active"],verbs=["get","patch"])])
-    create("RoleBinding","switcher",api=rbac+"/v1",
-           roleRef=dict(apiGroup=rbac,kind="Role",name="switcher"),
-           subjects=[dict(kind="ServiceAccount",name="switcher",namespace=NS)])
-    for verb, resource in [("get","secrets"),("patch","service/other"),("create","pods")]:
-        check = subprocess.run(["kubectl","auth","can-i",verb,resource,"-n",NS,
-                                "--as=system:serviceaccount:proof:switcher"],
-                               capture_output=True,text=True,timeout=15)
-        assert check.returncode == 1 and check.stdout.strip() == "no", check
-        print("Verified denial",verb,resource)
-    for rev in ("blue","green","bad"):
-        deploy(rev)
-    create("Service","active",{"selector":{"version":"blue"},"ports":[{"port":8080}]})
+    labels = {"app":"api"}
+    spec = pod("fixture.mjs",["rolling-lab"],"api")
+    spec["containers"][0].update(readinessProbe={"httpGet":{"port":8080,"path":"/readyz"},"periodSeconds":1},
+                                 lifecycle={"preStop":{"sleep":{"seconds":5}}})
+    create("Deployment","api",{"replicas":3,"strategy":strategy("api"),"minReadySeconds":3,
+           "selector":{"matchLabels":labels},"template":{"metadata":{"labels":labels},"spec":spec}},"apps/v1")
+    create("Service","api",{"selector":labels,"ports":[{"port":8080}]})
+    print(kubectl("rollout","status","deployment/api","--timeout=120s"))
+    controls()
+    create("Pod","traffic",dict(pod("traffic.mjs",[],"traffic"),restartPolicy="Never",activeDeadlineSeconds=320))
+    kubectl("wait","--for=condition=Ready","pod/traffic","--timeout=45s")
     time.sleep(4)
-    m = probe("transition",12,"green")
-    assert set(m["counts"]) == {"blue","green"} and m["errors"] == 0 and m["p95_ms"] < 400
-    switch("bad")
+
+    def gate(name, image, phase):
+        point = latest()
+        stage = {V1:"v1", V2:"v2", BAD:"bad"}[image]
+        print("Gate", phase, stage, point, flush=True)
+        if point["counts"].get("bad",0) and phase != "recovery":
+            raise RuntimeError("injected 503s")
+        if phase != "during":
+            assert point["window"].get(stage,0) > 50 and len(point["window"]) == 1
+            assert point["p95_ms"] < 400
+
+    def roll(image):
+        return change("proof","api",image,gate,run=release_cmd,poll=1,warmup=4,interval=1)
+
     try:
-        time.sleep(2)
-        result = probe("fault",3)
-    except Exception:
-        switch("green")
-        raise
-    if result["errors"]/result["sent"] >= .001 or result["p95_ms"] >= 400:
-        print("Release gate failed. Automatically restoring green.")
-        switch("green")
-    else:
-        raise RuntimeError("Expected the injected release to fail its gate")
-    assert result["counts"].get("bad") and result["errors"] > 0
-    time.sleep(3)
-    recovered = probe("recovery",4)
-    assert recovered["counts"] == {"green":600} and recovered["errors"] == 0
-    print("PASS", context)
+        assert roll(V2) == V1
+        good = latest()
+        snapshots = [json.loads(row) for row in kubectl("logs","traffic").splitlines()]
+        assert good["errors"] == 0 and set(good["counts"]) == {"v1","v2"}
+        assert any(len(p["window"]) == 2 for p in snapshots)
+        assert all(p["p95_ms"] is not None and p["p95_ms"] < 400 for p in snapshots)
+        print("Healthy rolling update", good, "max_1s_p95_ms", max(p["p95_ms"] for p in snapshots))
+        # Only the isolated test installer switches the approved pair. The release user cannot.
+        kubectl("patch","configmap","approved-images","--type=merge","-p",
+                json.dumps({"data":{"api":BAD,"api-previous":V2}}))
+        time.sleep(3)
+        try:
+            roll(BAD)
+        except RuntimeError as exc:
+            if str(exc) != "injected 503s":
+                raise
+        else:
+            raise RuntimeError("fault went undetected")
+        before = latest()
+        time.sleep(5)
+        after = latest()
+        recovered = after["total"] - before["total"]
+        assert after["errors"] == before["errors"] and after["counts"]["bad"] > 0
+        assert recovered >= 500 and after["counts"]["v2"] - before["counts"]["v2"] == recovered
+        print("Recovery sample", recovered, "errors=0", "injected_503s", after["counts"]["bad"])
+        print("PASS",context)
+    finally:
+        kubectl("delete","pod","traffic","--wait=false")
+
 
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions are required")
-    main()
+    run()

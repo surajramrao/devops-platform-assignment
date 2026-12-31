@@ -45,10 +45,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash infra/kind/cluster.sh "${{ matrix.target }}"
-      - name: Exercise switch and rollback
+      - name: Exercise rolling update, admission and rollback
         run: python3 -u lab/kube.py
       - name: Validate all stack manifests against the API server
-        if: matrix.target == 'kind'
         run: bash ci/dry-run.sh
       - name: Inspect failed test
         if: failure()

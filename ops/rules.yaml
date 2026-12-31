@@ -6,20 +6,32 @@ groups:
     rules:
       - record: platform:edge_rps
         expr: sum by(stack) (rate(edge_requests_total{traffic="live"}[45s]))
-      - record: platform:jobs_per_second
-        expr: sum by(stack) (rate(queue_accepted_total[45s]))
+      - record: platform:jobs_per_minute
+        expr: 60 * sum by(stack) (rate(queue_accepted_total[45s]))
       - record: platform:api_requests_2m
-        expr: sum by(stack,revision) (increase(edge_requests_total[2m]))
+        expr: sum by(stack,revision,traffic) (increase(edge_requests_total[2m]))
       - record: platform:api_error_ratio_2m
-        expr: sum by(stack,revision) (increase(edge_failed_total[2m])) / platform:api_requests_2m
+        expr: sum by(stack,revision,traffic) (increase(edge_failed_total[2m])) / platform:api_requests_2m
       - record: platform:api_p95_seconds_2m
-        expr: histogram_quantile(0.95, sum by(stack,revision,le) (rate(edge_duration_seconds_bucket[2m])))
+        expr: histogram_quantile(0.95, sum by(stack,revision,traffic,le) (rate(edge_duration_seconds_bucket[2m])))
       - record: platform:worker_receipts_2m
         expr: sum by(stack,revision) (increase(worker_receipts_total[2m]))
       - record: platform:worker_failures_2m
         expr: sum by(stack,revision) (increase(worker_failures_total[2m]))
       - record: platform:queue_oldest_seconds
         expr: max by(stack) (queue_oldest_pending_seconds)
+      # tenant is a bounded regional alias, never an email or request identifier.
+      - record: platform:tenant_requests_5m
+        expr: sum by(stack,tier,tenant) (increase(edge_requests_total{traffic="live",tenant!=""}[5m]))
+      - record: platform:tenant_error_ratio_5m
+        expr: sum by(stack,tier,tenant) (increase(edge_failed_total{traffic="live",tenant!=""}[5m])) / platform:tenant_requests_5m
+      - alert: TenantErrorBudgetBurn
+        expr: |
+          (platform:tenant_error_ratio_5m > on(stack,tier) group_left() (14.4 * stack_error_budget_ratio))
+          and (platform:tenant_requests_5m >= 100)
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Check {{ $labels.stack }} for tenant alias {{ $labels.tenant }}."}
       - alert: QueueAgeExceeded
         expr: platform:queue_oldest_seconds >= 120
         for: 2m
@@ -30,16 +42,16 @@ groups:
         for: 2m
         labels: {severity: page}
       - alert: LatencyExceeded
-        expr: platform:api_p95_seconds_2m >= 0.4
+        expr: platform:api_p95_seconds_2m{traffic="live"} >= 0.4
         for: 5m
         labels: {severity: page}
       - alert: ErrorBudgetFastBurn
         expr: |
           (sum by (stack,tier) (rate(edge_failed_total{traffic="live"}[5m]))
           / sum by (stack,tier) (rate(edge_requests_total{traffic="live"}[5m]))
-          > on(stack,tier) 14.4 * stack_error_budget_ratio)
+          > on(stack,tier) (14.4 * stack_error_budget_ratio))
           and on(stack,tier)
           (sum by (stack,tier) (rate(edge_failed_total{traffic="live"}[1h]))
           / sum by (stack,tier) (rate(edge_requests_total{traffic="live"}[1h]))
-          > on(stack,tier) 14.4 * stack_error_budget_ratio)
+          > on(stack,tier) (14.4 * stack_error_budget_ratio))
         labels: {severity: page}

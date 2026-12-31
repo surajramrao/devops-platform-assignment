@@ -95,12 +95,18 @@ module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "6.5.0"
 
-  name                   = var.stack
-  cidr                   = var.vpc_cidr
-  azs                    = slice(data.aws_availability_zones.available.names, 0, 3)
-  private_subnets        = [for i in range(3) : cidrsubnet(var.vpc_cidr, 3, i)]
-  public_subnets         = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 128 + i)]
-  database_subnets       = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 160 + i)]
+  name             = var.stack
+  cidr             = var.vpc_cidr
+  azs              = slice(data.aws_availability_zones.available.names, 0, 3)
+  private_subnets  = [for i in range(3) : cidrsubnet(var.vpc_cidr, 3, i)]
+  public_subnets   = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 128 + i)]
+  database_subnets = [for i in range(3) : cidrsubnet(var.vpc_cidr, 8, 160 + i)]
+
+  # Database subnets must never inherit the application NAT route.
+  create_database_subnet_route_table     = true
+  create_database_nat_gateway_route      = false
+  create_database_internet_gateway_route = false
+
   enable_nat_gateway     = true
   one_nat_gateway_per_az = true
   enable_dns_hostnames   = true
@@ -153,7 +159,7 @@ module "eks" {
       instance_types                = ["m7i.2xlarge"]
       min_size                      = 3
       desired_size                  = 3
-      max_size                      = 24
+      max_size                      = 12
       iam_role_permissions_boundary = var.boundary_arn
       metadata_options = {
         http_endpoint               = "enabled"

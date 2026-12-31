@@ -4,7 +4,6 @@ import ipaddress
 import json
 import re
 
-ARGO = "argoproj.io/v1alpha1"
 KEDA = "keda.sh/v1alpha1"
 PROM = "http://prometheus.monitoring.svc:9090"
 TARGETS = ["api","worker"]
@@ -20,35 +19,20 @@ def validate(entry):
         entry["ring"] < 0 or (entry["tier"] == "shared") != (entry["ring"] == 0)):
         raise ValueError("invalid stage, tier or rollout ring")
 
-def analysis(ns, name, tier):
-    # Recording rules must preserve the pod template hash and stack. Empty vectors fail.
-    labels = 'stack="' + ns + '",revision="{{args.rev}}"'
-    threshold = "0.0005" if tier == "dedicated" else "0.001"
-    checks = ([("requests","api_requests_2m",">= 500"),("errors","api_error_ratio_2m","< "+threshold),
-               ("latency","api_p95_seconds_2m","< 0.4")] if name == "api" else
-              [("receipts","worker_receipts_2m",">= 10"),("failures","worker_failures_2m","== 0"),
-               ("oldest","queue_oldest_seconds","< 120")])
-    metrics = []
-    for metric, series, comparison in checks:
-        match = labels if metric != "oldest" else 'stack="'+ns+'"'
-        query = "platform:"+series+"{"+match+"}"
-        metrics.append(dict(name=metric, interval="30s", initialDelay="120s", count=3,
-            failureLimit=0, consecutiveErrorLimit=1,
-            successCondition="len(result) == 1 && !isNaN(result[0]) && !isInf(result[0]) && result[0] "+comparison,
-            provider={"prometheus":{"address":PROM,"query":query}}))
-    return {"args":[{"name":"rev"}],"metrics":metrics}
-
 def strategy(name):
-    check = {"templates":[{"templateName":name+"-health"}],
-             "args":[{"name":"rev","valueFrom":{"podTemplateHashValue":"Latest"}}]}
-    if name == "api":
-        return {"blueGreen":{"activeService":"api","previewService":"preview",
-                             "autoPromotionEnabled":True,"prePromotionAnalysis":check,
-                             "postPromotionAnalysis":check}}
-    steps = []
-    for fraction in [10,50,100]:
-        steps.extend([{"setWeight":fraction},{"analysis":check}])
-    return {"canary":{"maxUnavailable":0,"maxSurge":"20%","steps":steps}}
+    # Bound replacements by ready capacity. Percentages round up to whole pods.
+    return {"type":"RollingUpdate","rollingUpdate":{
+        "maxUnavailable":0, "maxSurge":"10%" if name == "api" else "5%"}}
+
+def release_access(ns):
+    api = "rbac.authorization.k8s.io/v1"
+    common = {"apiVersion":api,"metadata":{"name":"release","namespace":ns}}
+    return [
+        {**common,"kind":"Role","rules":[dict(apiGroups=["apps"],resources=["deployments"],
+               resourceNames=TARGETS,verbs=["get","patch"])]},
+        {**common,"kind":"RoleBinding","roleRef":dict(apiGroup="rbac.authorization.k8s.io",
+             kind="Role",name="release"),"subjects":[dict(apiGroup="rbac.authorization.k8s.io",
+             kind="Group",name="release-"+ns)]}]
 
 def template(ns, name, image):
     if not re.fullmatch(r"[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9./_-]+@sha256:[a-f0-9]{64}", image):
@@ -80,15 +64,15 @@ def template(ns, name, image):
 def scaler(ns, name, address):
     api = name == "api"
     # KEDA uses the largest desired count. Count arrivals as well as pending work.
-    series = "edge_rps" if api else "jobs_per_second"
+    series = "edge_rps" if api else "jobs_per_minute"
     query = 'platform:'+series+'{stack="'+ns+'"}'
     triggers = [dict(type="prometheus",metadata={"serverAddress":PROM,"query":query,
-                "threshold":"50" if api else "0.01333","ignoreNullValues":"false"})]
+                "threshold":"50" if api else "0.8","ignoreNullValues":"false"})]
     if not api:
         triggers.append(dict(type="redis",metadata={"address":address,"listName":ns+":jobs",
             "listLength":"1","enableTLS":"true","unsafeSsl":"false"},
             authenticationRef={"name":"queue-depth"}))
-    return {"scaleTargetRef":dict(apiVersion=ARGO,kind="Rollout",name=name),
+    return {"scaleTargetRef":dict(apiVersion="apps/v1",kind="Deployment",name=name),
             "minReplicaCount":3 if api else 4,"maxReplicaCount":68 if api else 630,
             "pollingInterval":10,"triggers":triggers,
             "advanced":{"horizontalPodAutoscalerConfig":{"behavior":{
@@ -98,7 +82,7 @@ def scaler(ns, name, address):
 
 def render(entry, images, address, cidrs):
     validate(entry)
-    ns, tier = entry["stack"], entry["tier"]
+    ns = entry["stack"]
     if not re.fullmatch("[a-z0-9.-]+:6379",address) or not cidrs:
         raise ValueError("supply a queue endpoint and private data subnets")
     data = []
@@ -131,20 +115,14 @@ def render(entry, images, address, cidrs):
         egress[0]["to"][0]["podSelector"] = {"matchLabels":{"k8s-app":"kube-dns"}}
         add(netpol,"NetworkPolicy",name,spec=dict(podSelector=select,policyTypes=["Ingress","Egress"],
                                                   ingress=inbound,egress=egress))
-        add(ARGO,"AnalysisTemplate",name+"-health",spec=analysis(ns,name,tier))
-        add(ARGO,"Rollout",name,spec=dict(selector=select,template=pod,strategy=strategy(name),
-              minReadySeconds=10,progressDeadlineSeconds=900,progressDeadlineAbort=True,revisionHistoryLimit=3))
+        add("apps/v1","Deployment",name,spec=dict(selector=select,template=pod,strategy=strategy(name),
+              minReadySeconds=15,progressDeadlineSeconds=300,revisionHistoryLimit=3))
         add(KEDA,"ScaledObject",name,spec=scaler(ns,name,address))
-    for service in ("api","preview"):
-        add("v1","Service",service,spec=dict(selector={"app":"api","stack":ns},
+    add("v1","Service","api",spec=dict(selector={"app":"api","stack":ns},
             ports=[{"name":"http","port":8080,"targetPort":"http"}]))
     add(KEDA,"TriggerAuthentication","queue-depth",spec={"secretTargetRef":[
         {"parameter":key,"name":"scaler-runtime","key":key} for key in ("username","password")]})
-    rbac = "rbac.authorization.k8s.io"
-    add(rbac+"/v1","Role","release",rules=[dict(apiGroups=["argoproj.io"],resources=["rollouts"],
-                                               resourceNames=TARGETS,verbs=["get","patch"])])
-    add(rbac+"/v1","RoleBinding","release",roleRef=dict(apiGroup=rbac,kind="Role",name="release"),
-        subjects=[dict(apiGroup=rbac,kind="Group",name="release-"+ns)])
+    items.extend(release_access(ns))
     return dict(apiVersion="v1",kind="List",items=items)
 
 if __name__ == "__main__":

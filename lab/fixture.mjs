@@ -1,6 +1,10 @@
 // Synthetic HTTP fixture only. No application source or database behaviour is assumed.
 import http from 'node:http';
-const revision = process.argv[2] || 'v1';
+// In the cluster the three pinned Node images act as distinct test revisions.
+// Only the lab flag injects a fault for the third image. Health endpoints still pass.
+const revision = process.argv[2] === 'rolling-lab'
+  ? ({22:'v1',24:'v2',26:'bad'})[process.versions.node.split('.')[0]] : process.argv[2] || 'v1';
+if (!revision) throw new Error('unexpected lab runtime');
 let count = 0, failed = false;
 const server = http.createServer((req, res) => {
   if (req.url === '/healthz' || req.url === '/readyz') return res.end('ok');
