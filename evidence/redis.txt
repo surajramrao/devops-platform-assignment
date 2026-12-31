@@ -1,24 +1,24 @@
-2026-12-30T14:33:57.053071+00:00 Redis 6.2.14
+2026-12-31T10:46:07.368441+00:00 Redis 6.2.14
 injected unacked commit and requeued job 0
-elapsed=0.00s depth=899 consumers=2->30
-elapsed=0.26s depth=803 consumers=30->27
-elapsed=0.51s depth=709 consumers=27->24
-elapsed=0.76s depth=631 consumers=24->22
-elapsed=1.01s depth=565 consumers=22->19
-elapsed=1.26s depth=508 consumers=19->17
-elapsed=1.51s depth=457 consumers=17->16
+elapsed=0.00s depth=898 consumers=2->30
+elapsed=0.27s depth=790 consumers=30->27
+elapsed=0.52s depth=705 consumers=27->24
+elapsed=0.77s depth=632 consumers=24->22
+elapsed=1.02s depth=565 consumers=22->19
+elapsed=1.27s depth=508 consumers=19->17
+elapsed=1.52s depth=458 consumers=17->16
 elapsed=1.77s depth=409 consumers=16->14
 elapsed=2.02s depth=367 consumers=14->13
 elapsed=2.27s depth=328 consumers=13->11
 elapsed=2.52s depth=295 consumers=11->10
 elapsed=2.77s depth=265 consumers=10->9
 elapsed=3.02s depth=238 consumers=9->8
-elapsed=3.52s depth=183 consumers=8->7
-elapsed=3.77s depth=162 consumers=7->6
-elapsed=4.02s depth=145 consumers=6->5
-elapsed=4.53s depth=114 consumers=5->4
-elapsed=5.03s depth=90 consumers=4->3
-elapsed=6.07s depth=52 consumers=3->2
+elapsed=3.52s depth=189 consumers=8->7
+elapsed=3.77s depth=167 consumers=7->6
+elapsed=4.03s depth=149 consumers=6->5
+elapsed=4.53s depth=119 consumers=5->4
+elapsed=5.28s depth=81 consumers=4->3
+elapsed=6.04s depth=53 consumers=3->2
 PASS accepted=900 unique_effects=900 duplicates_suppressed=1 pending=0 inflight=0
 Testing SIGTERM on a real 60-second job
-PASS drain_seconds=60.01 long_job=ack next_job=unclaimed
+PASS drain_seconds=60.02 long_job=ack next_job=unclaimed

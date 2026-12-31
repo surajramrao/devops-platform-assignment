@@ -1,4 +1,4 @@
-UTC=2026-12-30T14:41:50Z isolated PostgreSQL logical restore
+UTC=2026-12-31T11:07:44Z isolated PostgreSQL logical restore
 16.2
 CREATE TABLE
 INSERT 0 2
@@ -9,4 +9,6 @@ DELETE 5000
 2|5000|325000000
 DO
 source_sha256=697030d69b30c523a891df7ac69a56387fa3834c65e85b0ef6534074cc06a3c3 restored_sha256=697030d69b30c523a891df7ac69a56387fa3834c65e85b0ef6534074cc06a3c3
-PASS rows=10000 fk=verified local_restore_and_check_ms=87
+PASS rows=10000 fk=verified local_restore_and_check_ms=368
+PASS expanded, backfilled, old and new writes reconciled after application rollback
+PASS contract verified after simulated rollback window

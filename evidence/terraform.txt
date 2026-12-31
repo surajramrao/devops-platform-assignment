@@ -1,16 +1,29 @@
-Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52773654663/job/163344531746
-Commit 852948de5dcaaedb6b825f982477ccbcc0af1424
-2026-12-30T14:48:27.2337740Z test_all_stacks (test_platform.PlatformTests.test_all_stacks) ... ok
-2026-12-30T14:48:27.2340467Z test_fleet_order (test_platform.PlatformTests.test_fleet_order) ... ok
-2026-12-30T14:48:27.2343303Z test_halt_and_revert (test_platform.PlatformTests.test_halt_and_revert) ... ok
-2026-12-30T14:48:27.2346700Z test_metric_gates_and_redis_auth (test_platform.PlatformTests.test_metric_gates_and_redis_auth) ... ok
-2026-12-30T14:48:27.2350587Z test_no_unsigned_deployment (test_platform.PlatformTests.test_no_unsigned_deployment) ... ok
-2026-12-30T14:48:27.2353931Z test_reject_unsafe_input (test_platform.PlatformTests.test_reject_unsafe_input) ... ok
-2026-12-30T14:48:27.2357238Z test_release_privileges (test_platform.PlatformTests.test_release_privileges) ... ok
-2026-12-30T14:48:27.2363117Z Ran 7 tests in 0.002s
-2026-12-30T14:48:31.7812160Z - Installed hashicorp/tls v4.4.2 (signed by HashiCorp)
-2026-12-30T14:48:32.2424030Z - Installed hashicorp/time v0.14.2 (signed by HashiCorp)
-2026-12-30T14:48:32.6891599Z - Installed hashicorp/cloudinit v2.4.1 (signed by HashiCorp)
-2026-12-30T14:48:33.1593650Z - Installed hashicorp/null v3.3.2 (signed by HashiCorp)
-2026-12-30T14:48:40.3509806Z - Installed hashicorp/aws v6.35.1 (signed by HashiCorp)
-2026-12-30T14:48:43.3936907Z Success! The configuration is valid.
+Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52954181290/job/163950896331
+Commit 6a2cbdd7745f80096203dcd23aa82dbcd741a514
+2026-12-31T11:12:14.7704115Z test_all_stacks (test_platform.PlatformTests.test_all_stacks) ... ok
+2026-12-31T11:12:14.7719123Z test_bad_release_checks_recovery (test_platform.PlatformTests.test_bad_release_checks_recovery) ... ok
+2026-12-31T11:12:14.7774886Z test_destination_bound_to_signature (test_platform.PlatformTests.test_destination_bound_to_signature) ... ok
+2026-12-31T11:12:14.7791919Z test_fleet_order (test_platform.PlatformTests.test_fleet_order) ... ok
+2026-12-31T11:12:14.7797846Z test_halt_and_revert (test_platform.PlatformTests.test_halt_and_revert) ... ok
+2026-12-31T11:12:14.7803258Z test_live_failures_cannot_be_diluted (test_platform.PlatformTests.test_live_failures_cannot_be_diluted) ... ok
+2026-12-31T11:12:14.7810840Z test_long_job_gate (test_platform.PlatformTests.test_long_job_gate) ... ok
+2026-12-31T11:12:14.7815949Z test_metric_gates_and_redis_auth (test_platform.PlatformTests.test_metric_gates_and_redis_auth) ... ok
+2026-12-31T11:12:14.7821647Z test_metrics_fail_closed (test_platform.PlatformTests.test_metrics_fail_closed) ... ok
+2026-12-31T11:12:14.7825364Z test_no_unsigned_deployment (test_platform.PlatformTests.test_no_unsigned_deployment) ... ok
+2026-12-31T11:12:14.7829773Z test_patch_timeout_reads_actual_state (test_platform.PlatformTests.test_patch_timeout_reads_actual_state) ... ok
+2026-12-31T11:12:14.7836237Z test_prepared_tenant_cannot_cross_regions (test_platform.PlatformTests.test_prepared_tenant_cannot_cross_regions) ... ok
+2026-12-31T11:12:14.7840080Z test_reject_unsafe_input (test_platform.PlatformTests.test_reject_unsafe_input) ... ok
+2026-12-31T11:12:14.7843151Z test_release_privileges (test_platform.PlatformTests.test_release_privileges) ... ok
+2026-12-31T11:12:14.7845938Z test_wrong_region_wave (test_platform.PlatformTests.test_wrong_region_wave) ... ok
+2026-12-31T11:12:14.8092845Z test_supplier_input_preserved_without_rebuild (test_supply.SupplyTests.test_supplier_input_preserved_without_rebuild) ... ok
+2026-12-31T11:12:14.8364126Z Ran 16 tests in 0.024s
+2026-12-31T11:12:14.8365505Z OK
+2026-12-31T11:12:16.1942232Z ##[group]Run terraform -chdir=infra/aws fmt -check -diff
+2026-12-31T11:12:16.1942626Z terraform -chdir=infra/aws fmt -check -diff
+2026-12-31T11:12:16.1943056Z terraform -chdir=infra/aws init -backend=false -input=false -lockfile=readonly
+2026-12-31T11:12:16.1943503Z terraform -chdir=infra/aws validate
+2026-12-31T11:12:18.3371688Z Initializing provider plugins...
+2026-12-31T11:12:19.7528468Z - Installing hashicorp/aws v6.35.1...
+2026-12-31T11:12:26.6916998Z - Installed hashicorp/aws v6.35.1 (signed by HashiCorp)
+2026-12-31T11:12:27.8661169Z Terraform has been successfully initialized!
+2026-12-31T11:12:31.5713661Z Success! The configuration is valid.

@@ -1,91 +1,103 @@
-Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52773654663/job/163344532161
-Commit 852948de5dcaaedb6b825f982477ccbcc0af1424
-2026-12-30T14:49:19.4143279Z proof-control-plane   Ready    control-plane   27s   v1.34.0
-2026-12-30T14:49:20.6526001Z Verified denial get secrets
-2026-12-30T14:49:20.7133690Z Verified denial patch service/other
-2026-12-30T14:49:20.7830600Z Verified denial create pods
-2026-12-30T14:49:37.4177650Z service/active patched green
-2026-12-30T14:49:48.5926631Z transition {'counts': {'blue': 485, 'green': 1315}, 'sent': 1800, 'errors': 0, 'p95_ms': 2.5146176666657993}
-2026-12-30T14:49:48.6626466Z service/active patched bad
-2026-12-30T14:49:56.5366635Z fault {'counts': {'bad': 450}, 'sent': 450, 'errors': 450, 'p95_ms': 3.74654933333386}
-2026-12-30T14:49:56.5367957Z Release gate failed. Automatically restoring green.
-2026-12-30T14:49:56.6127873Z service/active patched green
-2026-12-30T14:50:06.5656737Z recovery {'counts': {'green': 600}, 'sent': 600, 'errors': 0, 'p95_ms': 3.018406666666806}
-2026-12-30T14:50:06.5657504Z PASS kind-proof
-2026-12-30T14:50:06.9684920Z Warning: unrecognized format "int32"
-2026-12-30T14:50:06.9685735Z Warning: unrecognized format "int64"
-2026-12-30T14:50:07.6442436Z Warning: unrecognized format "int32"
-2026-12-30T14:50:07.6443188Z Warning: unrecognized format "int64"
-2026-12-30T14:50:08.1496391Z Warning: unrecognized format "int32"
-2026-12-30T14:50:09.6180179Z networkpolicy.networking.k8s.io/isolate created (server dry run)
-2026-12-30T14:50:09.6233707Z serviceaccount/api created (server dry run)
-2026-12-30T14:50:09.6295435Z poddisruptionbudget.policy/api created (server dry run)
-2026-12-30T14:50:09.6352416Z networkpolicy.networking.k8s.io/api created (server dry run)
-2026-12-30T14:50:09.6598048Z analysistemplate.argoproj.io/api-health created (server dry run)
-2026-12-30T14:50:09.6857109Z rollout.argoproj.io/api created (server dry run)
-2026-12-30T14:50:11.7024872Z scaledobject.keda.sh/api created (server dry run)
-2026-12-30T14:50:11.7084450Z serviceaccount/worker created (server dry run)
-2026-12-30T14:50:11.7147982Z poddisruptionbudget.policy/worker created (server dry run)
-2026-12-30T14:50:11.7219203Z networkpolicy.networking.k8s.io/worker created (server dry run)
-2026-12-30T14:50:11.7325361Z analysistemplate.argoproj.io/worker-health created (server dry run)
-2026-12-30T14:50:11.7411321Z rollout.argoproj.io/worker created (server dry run)
-2026-12-30T14:50:11.7484991Z scaledobject.keda.sh/worker created (server dry run)
-2026-12-30T14:50:11.7555804Z service/api created (server dry run)
-2026-12-30T14:50:11.7635423Z service/preview created (server dry run)
-2026-12-30T14:50:11.7813487Z triggerauthentication.keda.sh/queue-depth created (server dry run)
-2026-12-30T14:50:11.7878486Z role.rbac.authorization.k8s.io/release created (server dry run)
-2026-12-30T14:50:11.7935057Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)
-2026-12-30T14:50:12.0279619Z networkpolicy.networking.k8s.io/isolate created (server dry run)
-2026-12-30T14:50:12.0335133Z serviceaccount/api created (server dry run)
-2026-12-30T14:50:12.0396747Z poddisruptionbudget.policy/api created (server dry run)
-2026-12-30T14:50:12.0456722Z networkpolicy.networking.k8s.io/api created (server dry run)
-2026-12-30T14:50:12.0529956Z analysistemplate.argoproj.io/api-health created (server dry run)
-2026-12-30T14:50:12.0631269Z rollout.argoproj.io/api created (server dry run)
-2026-12-30T14:50:12.0712669Z scaledobject.keda.sh/api created (server dry run)
-2026-12-30T14:50:12.0790670Z serviceaccount/worker created (server dry run)
-2026-12-30T14:50:12.0870234Z poddisruptionbudget.policy/worker created (server dry run)
-2026-12-30T14:50:12.0936670Z networkpolicy.networking.k8s.io/worker created (server dry run)
-2026-12-30T14:50:12.1012599Z analysistemplate.argoproj.io/worker-health created (server dry run)
-2026-12-30T14:50:12.1106096Z rollout.argoproj.io/worker created (server dry run)
-2026-12-30T14:50:12.1177180Z scaledobject.keda.sh/worker created (server dry run)
-2026-12-30T14:50:12.1240094Z service/api created (server dry run)
-2026-12-30T14:50:12.1302985Z service/preview created (server dry run)
-2026-12-30T14:50:12.1365026Z triggerauthentication.keda.sh/queue-depth created (server dry run)
-2026-12-30T14:50:12.1420673Z role.rbac.authorization.k8s.io/release created (server dry run)
-2026-12-30T14:50:12.1478622Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)
-2026-12-30T14:50:12.3944931Z networkpolicy.networking.k8s.io/isolate created (server dry run)
-2026-12-30T14:50:12.4005407Z serviceaccount/api created (server dry run)
-2026-12-30T14:50:12.4062692Z poddisruptionbudget.policy/api created (server dry run)
-2026-12-30T14:50:12.4135207Z networkpolicy.networking.k8s.io/api created (server dry run)
-2026-12-30T14:50:12.4207740Z analysistemplate.argoproj.io/api-health created (server dry run)
-2026-12-30T14:50:12.4305671Z rollout.argoproj.io/api created (server dry run)
-2026-12-30T14:50:12.4370178Z scaledobject.keda.sh/api created (server dry run)
-2026-12-30T14:50:12.4425609Z serviceaccount/worker created (server dry run)
-2026-12-30T14:50:12.4478879Z poddisruptionbudget.policy/worker created (server dry run)
-2026-12-30T14:50:12.4534204Z networkpolicy.networking.k8s.io/worker created (server dry run)
-2026-12-30T14:50:12.4602340Z analysistemplate.argoproj.io/worker-health created (server dry run)
-2026-12-30T14:50:12.4692406Z rollout.argoproj.io/worker created (server dry run)
-2026-12-30T14:50:12.4758031Z scaledobject.keda.sh/worker created (server dry run)
-2026-12-30T14:50:12.4819792Z service/api created (server dry run)
-2026-12-30T14:50:12.4878701Z service/preview created (server dry run)
-2026-12-30T14:50:12.4940760Z triggerauthentication.keda.sh/queue-depth created (server dry run)
-2026-12-30T14:50:12.4996176Z role.rbac.authorization.k8s.io/release created (server dry run)
-2026-12-30T14:50:12.5055565Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)
-2026-12-30T14:50:12.7387297Z networkpolicy.networking.k8s.io/isolate created (server dry run)
-2026-12-30T14:50:12.7446450Z serviceaccount/api created (server dry run)
-2026-12-30T14:50:12.7498491Z poddisruptionbudget.policy/api created (server dry run)
-2026-12-30T14:50:12.7556646Z networkpolicy.networking.k8s.io/api created (server dry run)
-2026-12-30T14:50:12.7625854Z analysistemplate.argoproj.io/api-health created (server dry run)
-2026-12-30T14:50:12.7711115Z rollout.argoproj.io/api created (server dry run)
-2026-12-30T14:50:12.7776278Z scaledobject.keda.sh/api created (server dry run)
-2026-12-30T14:50:12.7872225Z serviceaccount/worker created (server dry run)
-2026-12-30T14:50:12.8005940Z poddisruptionbudget.policy/worker created (server dry run)
-2026-12-30T14:50:12.8126693Z networkpolicy.networking.k8s.io/worker created (server dry run)
-2026-12-30T14:50:12.8233162Z analysistemplate.argoproj.io/worker-health created (server dry run)
-2026-12-30T14:50:12.8432214Z rollout.argoproj.io/worker created (server dry run)
-2026-12-30T14:50:12.8525842Z scaledobject.keda.sh/worker created (server dry run)
-2026-12-30T14:50:12.8616072Z service/api created (server dry run)
-2026-12-30T14:50:12.8738881Z service/preview created (server dry run)
-2026-12-30T14:50:12.8876781Z triggerauthentication.keda.sh/queue-depth created (server dry run)
-2026-12-30T14:50:12.8944652Z role.rbac.authorization.k8s.io/release created (server dry run)
-2026-12-30T14:50:12.8994985Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)
+Selected lines from https://github.com/surajramrao/devops-platform-assignment/actions/runs/52954181290/job/163950895971
+Commit 6a2cbdd7745f80096203dcd23aa82dbcd741a514
+2026-12-31T11:13:13.6135445Z kubectl cluster-info --context kind-proof
+2026-12-31T11:13:16.5531937Z proof-control-plane   Ready    control-plane   26s   v1.34.0
+2026-12-31T11:13:16.6496911Z kind-proof
+2026-12-31T11:13:24.9233336Z Verified denial get secrets
+2026-12-31T11:13:24.9619831Z Verified denial patch deployment/other
+2026-12-31T11:13:25.0024635Z Verified denial create pods
+2026-12-31T11:13:25.0414710Z Verified denial patch configmap/approved-images
+2026-12-31T11:13:29.1763727Z Verified admission denial /spec/replicas
+2026-12-31T11:13:29.2193375Z Verified admission denial /spec/template/spec/containers/0/image
+2026-12-31T11:13:29.2632578Z Verified admission denial /spec/template/spec/containers/0/command
+2026-12-31T11:13:34.2699673Z Gate baseline v1 {'seconds': 4, 'total': 601, 'errors': 0, 'counts': {'v1': 601}, 'window': {'v1': 151}, 'p95_ms': 1.540045000000191}
+2026-12-31T11:13:34.2702966Z proof api docker.io/library/node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 -> docker.io/library/node@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+2026-12-31T11:13:38.9627548Z Gate during v2 {'seconds': 9, 'total': 1351, 'errors': 0, 'counts': {'v1': 1351}, 'window': {'v1': 150}, 'p95_ms': 2.145488000000114}
+2026-12-31T11:13:40.1226580Z Gate during v2 {'seconds': 10, 'total': 1501, 'errors': 0, 'counts': {'v1': 1470, 'v2': 31}, 'window': {'v1': 119, 'v2': 31}, 'p95_ms': 1.589068999999654}
+2026-12-31T11:13:41.2804115Z Gate during v2 {'seconds': 11, 'total': 1651, 'errors': 0, 'counts': {'v1': 1585, 'v2': 66}, 'window': {'v1': 115, 'v2': 35}, 'p95_ms': 2.3916503333348373}
+2026-12-31T11:13:42.4130723Z Gate during v2 {'seconds': 12, 'total': 1801, 'errors': 0, 'counts': {'v1': 1684, 'v2': 117}, 'window': {'v2': 51, 'v1': 99}, 'p95_ms': 22.294687666666505}
+2026-12-31T11:13:43.5455290Z Gate during v2 {'seconds': 13, 'total': 1951, 'errors': 0, 'counts': {'v1': 1786, 'v2': 165}, 'window': {'v1': 102, 'v2': 48}, 'p95_ms': 2.547312333334048}
+2026-12-31T11:13:44.6733015Z Gate during v2 {'seconds': 14, 'total': 2101, 'errors': 0, 'counts': {'v1': 1869, 'v2': 232}, 'window': {'v1': 83, 'v2': 67}, 'p95_ms': 1.8007049999996525}
+2026-12-31T11:13:45.8085310Z Gate during v2 {'seconds': 15, 'total': 2251, 'errors': 0, 'counts': {'v1': 1942, 'v2': 309}, 'window': {'v2': 77, 'v1': 73}, 'p95_ms': 1.7932316666665429}
+2026-12-31T11:13:46.9516776Z Gate during v2 {'seconds': 17, 'total': 2551, 'errors': 0, 'counts': {'v1': 2044, 'v2': 507}, 'window': {'v2': 101, 'v1': 49}, 'p95_ms': 2.7432313333338243}
+2026-12-31T11:13:48.0833016Z Gate during v2 {'seconds': 18, 'total': 2701, 'errors': 0, 'counts': {'v1': 2089, 'v2': 612}, 'window': {'v2': 105, 'v1': 45}, 'p95_ms': 2.081381333333411}
+2026-12-31T11:13:49.2060158Z Gate during v2 {'seconds': 19, 'total': 2851, 'errors': 0, 'counts': {'v1': 2127, 'v2': 724}, 'window': {'v1': 38, 'v2': 112}, 'p95_ms': 1.791885666669259}
+2026-12-31T11:13:50.3464314Z Gate during v2 {'seconds': 20, 'total': 3001, 'errors': 0, 'counts': {'v1': 2132, 'v2': 869}, 'window': {'v1': 5, 'v2': 145}, 'p95_ms': 2.174346333333233}
+2026-12-31T11:13:51.4690090Z Gate during v2 {'seconds': 21, 'total': 3151, 'errors': 0, 'counts': {'v1': 2132, 'v2': 1019}, 'window': {'v2': 150}, 'p95_ms': 2.7076390000001993}
+2026-12-31T11:13:52.5912173Z Gate during v2 {'seconds': 22, 'total': 3301, 'errors': 0, 'counts': {'v1': 2132, 'v2': 1169}, 'window': {'v2': 150}, 'p95_ms': 1.414269000000786}
+2026-12-31T11:13:53.7355166Z Gate release v2 {'seconds': 23, 'total': 3451, 'errors': 0, 'counts': {'v1': 2132, 'v2': 1319}, 'window': {'v2': 150}, 'p95_ms': 1.641807666666864}
+2026-12-31T11:13:54.8673653Z Gate release v2 {'seconds': 25, 'total': 3751, 'errors': 0, 'counts': {'v1': 2132, 'v2': 1619}, 'window': {'v2': 150}, 'p95_ms': 2.0402480000011565}
+2026-12-31T11:13:56.0060596Z Gate release v2 {'seconds': 26, 'total': 3901, 'errors': 0, 'counts': {'v1': 2132, 'v2': 1769}, 'window': {'v2': 150}, 'p95_ms': 1.5523180000018328}
+2026-12-31T11:13:56.1060308Z Healthy rolling update {'seconds': 26, 'total': 3901, 'errors': 0, 'counts': {'v1': 2132, 'v2': 1769}, 'window': {'v2': 150}, 'p95_ms': 1.5523180000018328} max_1s_p95_ms 22.294687666666505
+2026-12-31T11:13:59.2784518Z Gate baseline v2 {'seconds': 29, 'total': 4352, 'errors': 0, 'counts': {'v1': 2132, 'v2': 2220}, 'window': {'v2': 151}, 'p95_ms': 1.4005340000003343}
+2026-12-31T11:13:59.2786105Z proof api docker.io/library/node@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f -> docker.io/library/node@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
+2026-12-31T11:14:03.8872270Z Gate during bad {'seconds': 34, 'total': 5102, 'errors': 0, 'counts': {'v1': 2132, 'v2': 2970}, 'window': {'v2': 150}, 'p95_ms': 2.1513596666627564}
+2026-12-31T11:14:05.0215072Z Gate during bad {'seconds': 35, 'total': 5252, 'errors': 20, 'counts': {'v1': 2132, 'v2': 3100, 'bad': 20}, 'window': {'v2': 130, 'bad': 20}, 'p95_ms': 1.3496499999964726}
+2026-12-31T11:14:09.6468167Z Gate recovery v2 {'seconds': 39, 'total': 5851, 'errors': 31, 'counts': {'v1': 2132, 'v2': 3688, 'bad': 31}, 'window': {'v2': 149}, 'p95_ms': 1.271577999999863}
+2026-12-31T11:14:10.7696586Z Gate recovery v2 {'seconds': 40, 'total': 6001, 'errors': 31, 'counts': {'v1': 2132, 'v2': 3838, 'bad': 31}, 'window': {'v2': 150}, 'p95_ms': 1.274065999998129}
+2026-12-31T11:14:11.9032821Z Gate recovery v2 {'seconds': 42, 'total': 6301, 'errors': 31, 'counts': {'v1': 2132, 'v2': 4138, 'bad': 31}, 'window': {'v2': 149}, 'p95_ms': 2.3343833333346993}
+2026-12-31T11:14:11.9034754Z Verified recovery proof api docker.io/library/node@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+2026-12-31T11:14:17.0055816Z Recovery sample 750 errors=0 injected_503s 31
+2026-12-31T11:14:39.3927444Z Service peak {'seconds': 20.001809269000002, 'total': 45000, 'errors': 0, 'counts': {'v2': 45000}, 'rps': 2250, 'p95_ms': 2.0634392222222004}
+2026-12-31T11:14:39.3929445Z PASS kind-proof
+2026-12-31T11:14:39.6688546Z Warning: unrecognized format "int32"
+2026-12-31T11:14:40.6962422Z networkpolicy.networking.k8s.io/isolate created (server dry run)
+2026-12-31T11:14:40.7000987Z serviceaccount/api created (server dry run)
+2026-12-31T11:14:40.7045146Z poddisruptionbudget.policy/api created (server dry run)
+2026-12-31T11:14:40.7083812Z networkpolicy.networking.k8s.io/api created (server dry run)
+2026-12-31T11:14:40.7134402Z deployment.apps/api created (server dry run)
+2026-12-31T11:14:42.7300398Z scaledobject.keda.sh/api created (server dry run)
+2026-12-31T11:14:42.7369280Z serviceaccount/worker created (server dry run)
+2026-12-31T11:14:42.7427633Z poddisruptionbudget.policy/worker created (server dry run)
+2026-12-31T11:14:42.7502305Z networkpolicy.networking.k8s.io/worker created (server dry run)
+2026-12-31T11:14:42.7561354Z deployment.apps/worker created (server dry run)
+2026-12-31T11:14:42.7603675Z scaledobject.keda.sh/worker created (server dry run)
+2026-12-31T11:14:42.7645782Z service/api created (server dry run)
+2026-12-31T11:14:42.7760454Z triggerauthentication.keda.sh/queue-depth created (server dry run)
+2026-12-31T11:14:42.7796460Z role.rbac.authorization.k8s.io/release created (server dry run)
+2026-12-31T11:14:42.7838902Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)
+2026-12-31T11:14:42.9529882Z networkpolicy.networking.k8s.io/isolate created (server dry run)
+2026-12-31T11:14:42.9576381Z serviceaccount/api created (server dry run)
+2026-12-31T11:14:42.9610100Z poddisruptionbudget.policy/api created (server dry run)
+2026-12-31T11:14:42.9656075Z networkpolicy.networking.k8s.io/api created (server dry run)
+2026-12-31T11:14:42.9705070Z deployment.apps/api created (server dry run)
+2026-12-31T11:14:42.9756710Z scaledobject.keda.sh/api created (server dry run)
+2026-12-31T11:14:42.9795380Z serviceaccount/worker created (server dry run)
+2026-12-31T11:14:42.9835601Z poddisruptionbudget.policy/worker created (server dry run)
+2026-12-31T11:14:42.9870738Z networkpolicy.networking.k8s.io/worker created (server dry run)
+2026-12-31T11:14:42.9954907Z deployment.apps/worker created (server dry run)
+2026-12-31T11:14:43.0094175Z scaledobject.keda.sh/worker created (server dry run)
+2026-12-31T11:14:43.0166558Z service/api created (server dry run)
+2026-12-31T11:14:43.0237085Z triggerauthentication.keda.sh/queue-depth created (server dry run)
+2026-12-31T11:14:43.0311437Z role.rbac.authorization.k8s.io/release created (server dry run)
+2026-12-31T11:14:43.0430096Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)
+2026-12-31T11:14:43.2580539Z networkpolicy.networking.k8s.io/isolate created (server dry run)
+2026-12-31T11:14:43.2626573Z serviceaccount/api created (server dry run)
+2026-12-31T11:14:43.2667486Z poddisruptionbudget.policy/api created (server dry run)
+2026-12-31T11:14:43.2710407Z networkpolicy.networking.k8s.io/api created (server dry run)
+2026-12-31T11:14:43.2754688Z deployment.apps/api created (server dry run)
+2026-12-31T11:14:43.2802903Z scaledobject.keda.sh/api created (server dry run)
+2026-12-31T11:14:43.2841854Z serviceaccount/worker created (server dry run)
+2026-12-31T11:14:43.2882306Z poddisruptionbudget.policy/worker created (server dry run)
+2026-12-31T11:14:43.2924649Z networkpolicy.networking.k8s.io/worker created (server dry run)
+2026-12-31T11:14:43.2974109Z deployment.apps/worker created (server dry run)
+2026-12-31T11:14:43.3025760Z scaledobject.keda.sh/worker created (server dry run)
+2026-12-31T11:14:43.3065687Z service/api created (server dry run)
+2026-12-31T11:14:43.3109377Z triggerauthentication.keda.sh/queue-depth created (server dry run)
+2026-12-31T11:14:43.3143130Z role.rbac.authorization.k8s.io/release created (server dry run)
+2026-12-31T11:14:43.3183609Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)
+2026-12-31T11:14:43.4734792Z networkpolicy.networking.k8s.io/isolate created (server dry run)
+2026-12-31T11:14:43.4773099Z serviceaccount/api created (server dry run)
+2026-12-31T11:14:43.4810425Z poddisruptionbudget.policy/api created (server dry run)
+2026-12-31T11:14:43.4855343Z networkpolicy.networking.k8s.io/api created (server dry run)
+2026-12-31T11:14:43.4904619Z deployment.apps/api created (server dry run)
+2026-12-31T11:14:43.4944986Z scaledobject.keda.sh/api created (server dry run)
+2026-12-31T11:14:43.4984964Z serviceaccount/worker created (server dry run)
+2026-12-31T11:14:43.5028509Z poddisruptionbudget.policy/worker created (server dry run)
+2026-12-31T11:14:43.5062146Z networkpolicy.networking.k8s.io/worker created (server dry run)
+2026-12-31T11:14:43.5107824Z deployment.apps/worker created (server dry run)
+2026-12-31T11:14:43.5159466Z scaledobject.keda.sh/worker created (server dry run)
+2026-12-31T11:14:43.5193450Z service/api created (server dry run)
+2026-12-31T11:14:43.5234791Z triggerauthentication.keda.sh/queue-depth created (server dry run)
+2026-12-31T11:14:43.5273328Z role.rbac.authorization.k8s.io/release created (server dry run)
+2026-12-31T11:14:43.5320101Z rolebinding.rbac.authorization.k8s.io/release created (server dry run)

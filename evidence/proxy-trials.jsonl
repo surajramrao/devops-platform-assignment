@@ -1,0 +1,3 @@
+{"utc":"2026-12-31T11:07:42.742Z","phase":"peak","rps":2250,"sent":45000,"errors":0,"revisions":{"v2":45000},"duration_ms":20707,"completed_rps":2173,"max_lag_ms":672,"p95_ms":1550.18}
+{"utc":"2026-12-31T11:08:31.315Z","phase":"peak","rps":2250,"sent":45000,"errors":1,"revisions":{"v2":44999,"missing":1},"duration_ms":21424,"completed_rps":2100,"max_lag_ms":108,"p95_ms":1176.67}
+{"utc":"2026-12-31T11:09:17.709Z","phase":"peak","rps":2250,"sent":45000,"errors":1,"revisions":{"v2":44999,"undefined":1},"duration_ms":20027,"completed_rps":2247,"max_lag_ms":261,"p95_ms":4434.74}
